@@ -1,0 +1,5 @@
+/.env
+/ddns/data/
+/nginx/certs/
+/nginx/conf.d/default.conf.local
+acme.json

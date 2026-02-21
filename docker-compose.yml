@@ -1,0 +1,45 @@
+## Docker Compose for ddns-self-host-docker
+## Run this on the Docker host machine in:
+##   /path/to/game-prototype-lab/servers/ddns-self-host-docker
+version: '3.8'
+services:
+  ddns:
+    build: ./ddns
+    container_name: ddns-namecheap-updater
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./ddns/data:/data
+    environment:
+      - CHECK_URL=${CHECK_URL:-https://api.ipify.org}
+      - CHECK_INTERVAL=${CHECK_INTERVAL:-300}
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: ddns-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:rw
+
+  whoami:
+    image: containous/whoami
+    container_name: ddns-whoami
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=false"
+
+  hello:
+    image: hashicorp/http-echo:0.2.3
+    container_name: ddns-hello
+    restart: unless-stopped
+    command: ["-text=Hello from Docker host","-listen=:80"]
+    expose:
+      - "80"
+
+networks:
+  default:
+    driver: bridge
